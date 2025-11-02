@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - SITTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="dashboard-body">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <img src="img/ut.svg" alt="Logo UT" class="navbar-logo">
+      <span class="navbar-title">SITTA</span>
+    </div>
+    <div class="navbar-right">
+      <span id="user-name">Mahasiswa</span>
+      <a href="dashboard.html" class="dashboard-btn">Dashboard</a>
+      <a href="stok.html" class="dashboard-btn">Bahan Ajar</a>
+      <a href="keranjang.html" class="dashboard-btn">Keranjang</a>
+      <a href="tracking.html" class="dashboard-btn">Tracking</a>
+      <button id="logout-btn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ISI DASHBOARD -->
+  <main class="dashboard-container">
+    <h2>Selamat Datang di SITTA</h2>
+
+    <!-- MENU DASHBOARD -->
+    <div class="dashboard-menu">
+      
+      <!-- CARD INFORMASI MAHASISWA -->
+      <div class="menu-card" id="infoMahasiswa">
+        <h3>Informasi Mahasiswa</h3>
+        <div id="mahasiswaData">
+          <!-- Data mahasiswa akan muncul di sini -->
+        </div>
+      </div>
+
+      <!-- CARD TRACKING BAHAN AJAR -->
+      <a href="tracking.html" class="menu-card">
+        <h3>Tracking Bahan Ajar</h3>
+        <p>Melacak status distribusi bahan ajar Anda</p>
+      </a>
+
+      <!-- CARD INFORMASI BAHAN AJAR -->
+      <a href="stok.html" class="menu-card">
+        <h3>Informasi Bahan Ajar</h3>
+        <p>Lihat daftar bahan ajar yang tersedia</p>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    &copy; 2025 Tugas 1 Pemrograman Web - Evans Al Fahmi.
+  </footer>
+
+  <!-- SCRIPT DASHBOARD -->
+  <script>
+    // Ambil data user dari localStorage
+    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    if (!user) {
+      window.location.href = "index.html";
+    }
+
+    // Update nama + role di navbar
+    document.getElementById("user-name").textContent = `${user.nama} (${user.role})`;
+
+    // Tampilkan data mahasiswa di card Informasi Mahasiswa
+    const mahasiswaDiv = document.getElementById("mahasiswaData");
+    mahasiswaDiv.innerHTML = `
+      <div class="data-row"><span class="label">NIM</span><span class="value">${user.nim}</span></div>
+      <div class="data-row"><span class="label">Nama</span><span class="value">${user.nama}</span></div>
+      <div class="data-row"><span class="label">Program Studi</span><span class="value">${user.prodi}</span></div>
+      <div class="data-row"><span class="label">Alamat</span><span class="value">${user.alamat}</span></div>
+      <div class="data-row"><span class="label">Peran</span><span class="value">${user.role}</span></div>
+    `;
+
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("loggedUser");
+      window.location.href = "index.html";
+    });
+  </script>
+
+</body>
+</html>

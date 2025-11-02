@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracking Pesanan - SITTA</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-body">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <img src="img/ut.svg" alt="Logo UT" class="navbar-logo">
+      <span class="navbar-title">SITTA</span>
+    </div>
+    <div class="navbar-right">
+      <span id="user-name">Mahasiswa</span>
+      <a href="dashboard.html" class="dashboard-btn">Dashboard</a>
+      <a href="keranjang.html" class="dashboard-btn">Keranjang</a>
+      <button id="logout-btn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- KONTEN -->
+  <main class="tracking-container">
+    <h2>Tracking Pesanan</h2>
+    <div id="trackingList"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    &copy; 2025 Tugas 1 Pemrograman Web - Evans Al Fahmi.
+  </footer>
+
+<script>
+const user = JSON.parse(localStorage.getItem("loggedUser"));
+if (!user) window.location.href = "index.html";
+
+// Tampilkan nama + role di navbar
+document.getElementById("user-name").textContent = `${user.nama} (${user.role})`;
+
+// Tombol logout
+document.getElementById("logout-btn").addEventListener("click", () => {
+  localStorage.removeItem("loggedUser");
+  window.location.href = "index.html";
+});
+
+const trackingListContainer = document.getElementById("trackingList");
+let semuaResi = [];
+
+// === Ambil semua data resi sesuai role ===
+if (user.role === "admin") {
+  // Admin bisa melihat semua pesanan
+  Object.keys(localStorage).forEach(key => {
+    if (key.startsWith("resi_")) {
+      const dataResi = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(dataResi)) semuaResi = semuaResi.concat(dataResi);
+    }
+  });
+} else {
+  // User hanya bisa melihat resi miliknya
+  semuaResi = JSON.parse(localStorage.getItem(`resi_${user.nim}`)) || [];
+}
+
+// === Tampilkan data ===
+if (semuaResi.length === 0) {
+  trackingListContainer.innerHTML = `<p>Belum ada pesanan yang dibeli.</p>`;
+} else {
+  semuaResi.forEach(resi => {
+    const card = document.createElement("div");
+    card.classList.add("resi-card");
+
+    const renderItems = () => {
+      return resi.items.map(item => `
+        <tr>
+          <td>${item.kode}</td>
+          <td>${item.judul}</td>
+          <td>Rp ${item.harga.toLocaleString()}</td>
+        </tr>
+      `).join('');
+    };
+
+    // Ambil nama pembeli dari data resi (fallback jika belum tersimpan)
+    const namaPembeli = resi.namaPembeli || resi.userName || "Tidak diketahui";
+
+    card.innerHTML = `
+      <h3>Resi: ${resi.resi}</h3>
+      <p><strong>Pembeli:</strong> ${namaPembeli}</p>
+      <p><strong>Alamat Pengiriman:</strong> ${resi.alamatPengiriman || "Alamat belum tersedia"}</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Judul</th>
+            <th>Harga</th>
+          </tr>
+        </thead>
+        <tbody>${renderItems()}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2"><strong>Total</strong></td>
+            <td><strong>Rp ${resi.total.toLocaleString()}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+      <p>Status Pengiriman: 
+        <span class="resi-status ${resi.status === 'Pesanan diterima' ? 'status-dikirim' : 'status-proses'}">
+          ${resi.status}
+        </span>
+      </p>
+    `;
+    trackingListContainer.appendChild(card);
+  });
+}
+</script>
+
+</body>
+</html>

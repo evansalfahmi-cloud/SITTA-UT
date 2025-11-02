@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informasi Bahan Ajar - SITTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="dashboard-body">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <img src="img/ut.svg" alt="Logo UT" class="navbar-logo">
+      <span class="navbar-title">SITTA</span>
+    </div>
+    <div class="navbar-right">
+      <span id="user-name">Mahasiswa</span>
+      <a href="dashboard.html" class="dashboard-btn">Dashboard</a>
+      <a href="keranjang.html" class="dashboard-btn">Keranjang</a>
+      <button id="logout-btn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ISI HALAMAN -->
+  <main class="stok-container">
+    <h2>Informasi Bahan Ajar</h2>
+    <div class="buku-container" id="bukuContainer"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    &copy; 2025 Tugas 1 Pemrograman Web - Evans Al Fahmi.
+  </footer>
+
+  <!-- SCRIPT -->
+  <script src="js/data.js"></script>
+  <script>
+    // Ambil data user dari localStorage
+    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    if (!user) window.location.href = "index.html";
+
+    // Tampilkan nama dan peran di navbar
+    const userRole = user.role ? user.role : "user";
+    document.getElementById("user-name").textContent = `${user.nama} (${userRole})`;
+
+    // Tombol logout
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("loggedUser");
+      window.location.href = "index.html";
+    });
+
+    // Data buku dari localStorage atau file data.js
+    let bukuData = JSON.parse(localStorage.getItem("bukuList")) || bukuList;
+    const bukuContainer = document.getElementById("bukuContainer");
+
+    // Fungsi render daftar buku
+    function renderBuku() {
+      bukuContainer.innerHTML = "";
+      bukuData.forEach((buku, index) => {
+        const imgIndex = (index % 10) + 1;
+        const card = document.createElement("div");
+        card.classList.add("buku-card");
+        card.innerHTML = `
+          <img src="img/${imgIndex}.png" alt="${buku.judul}">
+          <h4>${buku.judul}</h4>
+          <p><strong>Kode:</strong> ${buku.kode}</p>
+          <p><strong>Harga:</strong> Rp ${buku.harga.toLocaleString()}</p>
+          <p><strong>Stok:</strong> <span class="stok">${buku.stok}</span></p>
+          <div class="buku-buttons">
+            <button class="beli-btn">Beli</button>
+            <button class="keranjang-btn">Keranjang</button>
+          </div>
+        `;
+
+        // Jika user adalah admin → tambahkan tombol tambah stok
+        if (userRole === "admin") {
+          const tambahBtn = document.createElement("button");
+          tambahBtn.textContent = "+ Tambah Stok";
+          tambahBtn.classList.add("tambah-stok-btn");
+          card.querySelector(".buku-buttons").appendChild(tambahBtn);
+
+          tambahBtn.addEventListener("click", () => {
+            buku.stok++;
+            card.querySelector(".stok").textContent = buku.stok;
+            localStorage.setItem("bukuList", JSON.stringify(bukuData));
+            alert(`Stok buku "${buku.judul}" bertambah!`);
+          });
+        }
+
+        bukuContainer.appendChild(card);
+
+        // Tombol BELI → langsung ke checkout
+        card.querySelector(".beli-btn").addEventListener("click", () => {
+          if (buku.stok > 0) {
+            let keranjang = JSON.parse(localStorage.getItem(`keranjang_${user.nim}`)) || [];
+            keranjang.push({ kode: buku.kode, judul: buku.judul, harga: buku.harga });
+            localStorage.setItem(`keranjang_${user.nim}`, JSON.stringify(keranjang));
+
+            buku.stok--;
+            card.querySelector(".stok").textContent = buku.stok;
+            localStorage.setItem("bukuList", JSON.stringify(bukuData));
+
+            alert(`Buku "${buku.judul}" telah dibeli!\nAkan diarahkan ke keranjang untuk checkout.`);
+            window.location.href = "keranjang.html";
+          } else {
+            alert("Stok habis!");
+          }
+        });
+
+        // Tombol KERANJANG → simpan tanpa checkout
+        card.querySelector(".keranjang-btn").addEventListener("click", () => {
+          if (buku.stok > 0) {
+            let keranjang = JSON.parse(localStorage.getItem(`keranjang_${user.nim}`)) || [];
+            keranjang.push({ kode: buku.kode, judul: buku.judul, harga: buku.harga });
+            localStorage.setItem(`keranjang_${user.nim}`, JSON.stringify(keranjang));
+
+            buku.stok--;
+            card.querySelector(".stok").textContent = buku.stok;
+            localStorage.setItem("bukuList", JSON.stringify(bukuData));
+
+            alert(`Buku "${buku.judul}" telah ditambahkan ke keranjang!`);
+          } else {
+            alert("Stok habis!");
+          }
+        });
+      });
+    }
+
+    renderBuku();
+  </script>
+
+</body>
+</html>

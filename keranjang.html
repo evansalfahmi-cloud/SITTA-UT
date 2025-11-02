@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keranjang - SITTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="dashboard-body">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <img src="img/ut.svg" alt="Logo UT" class="navbar-logo">
+      <span class="navbar-title">SITTA</span>
+    </div>
+    <div class="navbar-right">
+      <span id="user-name">Mahasiswa</span>
+      <a href="dashboard.html" class="dashboard-btn">Dashboard</a>
+      <a href="stok.html" class="dashboard-btn">Bahan Ajar</a>
+      <a href="tracking.html" class="dashboard-btn">Tracking</a>
+      <button id="logout-btn" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ISI HALAMAN -->
+  <main class="stok-container">
+    <h2>Keranjang Belanja</h2>
+    <div id="keranjangContainer"></div>
+    <div id="totalContainer" class="total-harga"></div>
+    <button id="checkout-btn" class="checkout-btn">Checkout</button>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    &copy; 2025 Tugas 1 Pemrograman Web - Evans Al Fahmi.
+  </footer>
+
+  <script>
+    // Ambil user yang login
+    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    if (!user) window.location.href = "index.html";
+
+    // Tampilkan nama + role di navbar
+    document.getElementById("user-name").textContent = `${user.nama} (${user.role})`;
+
+    // Tombol logout
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("loggedUser");
+      window.location.href = "index.html";
+    });
+
+    // Ambil data keranjang
+    let keranjang = JSON.parse(localStorage.getItem(`keranjang_${user.nim}`)) || [];
+    const keranjangContainer = document.getElementById("keranjangContainer");
+    const totalContainer = document.getElementById("totalContainer");
+    const checkoutBtn = document.getElementById("checkout-btn");
+
+    // Render isi keranjang
+    function renderKeranjang() {
+      keranjangContainer.innerHTML = "";
+      if (keranjang.length === 0) {
+        keranjangContainer.innerHTML = "<p>Keranjang kosong.</p>";
+        totalContainer.textContent = "";
+        checkoutBtn.style.display = "none";
+        return;
+      }
+
+      let totalHarga = 0;
+      keranjang.forEach((buku, index) => {
+        totalHarga += buku.harga;
+        const div = document.createElement("div");
+        div.classList.add("buku-card");
+        div.style.display = "flex";
+        div.style.justifyContent = "space-between";
+        div.innerHTML = `
+          <div>
+            <h4>${buku.judul}</h4>
+            <p>Kode: ${buku.kode}</p>
+            <p>Harga: Rp ${buku.harga.toLocaleString()}</p>
+          </div>
+          <button class="hapus-btn">Hapus</button>
+        `;
+        keranjangContainer.appendChild(div);
+
+        // Tombol hapus item
+        div.querySelector(".hapus-btn").addEventListener("click", () => {
+          keranjang.splice(index, 1);
+          localStorage.setItem(`keranjang_${user.nim}`, JSON.stringify(keranjang));
+          renderKeranjang();
+        });
+      });
+
+      totalContainer.textContent = `Total Harga: Rp ${totalHarga.toLocaleString()}`;
+      checkoutBtn.style.display = "inline-block";
+    }
+
+    renderKeranjang();
+
+    // Tombol Checkout
+    checkoutBtn.addEventListener("click", () => {
+      if (keranjang.length === 0) return;
+
+      const resiData = {
+        resi: `RESI-${Date.now()}`,
+        items: keranjang,
+        total: keranjang.reduce((sum, buku) => sum + buku.harga, 0),
+        status: "Sedang diproses",
+        alamatPengiriman: user.alamat,
+        namaPembeli: user.nama,
+        role: user.role,
+        userName: user.nama,
+        userNIM: user.nim
+      };
+
+      // Simpan ke localStorage berdasarkan user
+      let semuaResi = JSON.parse(localStorage.getItem(`resi_${user.nim}`)) || [];
+      semuaResi.push(resiData);
+      localStorage.setItem(`resi_${user.nim}`, JSON.stringify(semuaResi));
+
+      alert(`Checkout berhasil!\nTotal: Rp ${resiData.total.toLocaleString()}\nAlamat: ${resiData.alamatPengiriman}\nLihat status di halaman tracking.`);
+
+      // Kosongkan keranjang
+      keranjang = [];
+      localStorage.setItem(`keranjang_${user.nim}`, JSON.stringify(keranjang));
+      renderKeranjang();
+      window.location.href = "tracking.html";
+    });
+  </script>
+</body>
+</html>

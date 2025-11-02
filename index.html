@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - SITTA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="login-body">
+  <div class="login-container">
+    <!-- Logo Universitas Terbuka -->
+    <img src="img/ut.png" alt="Logo Universitas Terbuka" class="ut-logo" />
+
+    <!-- Judul Aplikasi -->
+    <p class="app-title"><b>SISTEM PEMESANAN BAHAN AJAR UT (SITTA)</b></p>
+
+    <!-- Form Login -->
+    <form id="loginForm" class="login-form" autocomplete="off">
+      <label for="nim">NIM</label>
+      <input 
+        type="text" 
+        id="nim" 
+        name="nim" 
+        placeholder="Masukkan NIM" 
+        required 
+      />
+
+      <label for="password">Password</label>
+      <input 
+        type="password" 
+        id="password" 
+        name="password" 
+        placeholder="Masukkan Password" 
+        required 
+      />
+
+      <button type="submit" class="login-btn">Login</button>
+    </form>
+
+    <!-- Pesan Error -->
+    <p id="error-msg" class="error-msg"></p>
+  </div>
+
+  <!-- Script data dan logika login -->
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
